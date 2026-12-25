@@ -80,6 +80,13 @@ html[data-wide] .wrap{max-width:900px}
   background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh);font-size:12px;font-weight:700}
 .deckbtn b{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--accent)}
 .deckbtn .of{color:var(--faint);font-weight:600;font-family:"JetBrains Mono",monospace;font-size:11.5px}
+.langbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 7px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh);font-size:11px;font-weight:800;
+  color:var(--muted);letter-spacing:.2px;white-space:nowrap}
+.langbtn .lo{padding:2px 4px;border-radius:999px;line-height:1;color:var(--faint)}
+.langbtn .lo[data-on="true"]{background:var(--ink);color:var(--bg)}
+.langbtn .sep{color:var(--faint);font-weight:600}
+.langbtn:active{transform:scale(.96)}
 
 /* ---------------------------------------------------------------- search */
 .searchrow{display:flex;gap:8px;padding:2px 14px 8px;min-width:0}
@@ -110,6 +117,11 @@ html[data-wide] .wrap{max-width:900px}
 .chip.fx[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .chips.lbl::before{content:"효과";flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--faint);
   letter-spacing:.4px;align-self:center;padding-right:1px}
+html[lang="en"] .chips.lbl::before{content:"Effects"}
+html[lang="en"] .prow>.lab{flex-basis:58px}
+html[lang="en"] .prow>.lab.en{flex-basis:92px}
+html[lang="en"] .prow>.lab.rt{flex-basis:50px}
+html[lang="en"] .prow>.lab.rt+* .chip{min-width:40px}
 .chips.sub{padding-top:0}
 .chips.rt{gap:4px}
 .prow>.lab.rt{flex-basis:40px}
@@ -409,15 +421,16 @@ html[data-wide] .appfoot{max-width:900px}
         </svg>
       </div>
       <div class="titles">
-        <h1>포켓 카드 도감</h1>
+        <h1 id="appTitle">포켓 카드 도감</h1>
         <p id="sub">PTCG Pocket</p>
       </div>
-      <button class="deckbtn" id="openDeck"><span>덱</span><b id="deckN">0</b><span class="of">/20</span></button>
+      <button class="langbtn" id="langBtn" type="button" aria-label="언어 전환: 한국어 / English" data-lang="ko"><span class="lo" data-lang="ko" data-on="true" aria-pressed="true">KO</span><span class="sep">|</span><span class="lo" data-lang="en" data-on="false" aria-pressed="false">EN</span></button>
+      <button class="deckbtn" id="openDeck"><span id="deckLbl">덱</span><b id="deckN">0</b><span class="of">/20</span></button>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="화면 전환">
-      <button class="tab" id="tabDex" type="button" role="tab" aria-selected="true" aria-controls="dexMain">도감</button>
-      <button class="tab" id="tabTodo" type="button" role="tab" aria-selected="false" aria-controls="todoMain"><span>미션</span><span class="tabn mono" id="tabTodoN" hidden>0</span></button>
+    <nav class="tabs" id="tabBar" role="tablist" aria-label="화면 전환">
+      <button class="tab" id="tabDex" type="button" role="tab" aria-selected="true" aria-controls="dexMain"><span id="tabDexTxt">도감</span></button>
+      <button class="tab" id="tabTodo" type="button" role="tab" aria-selected="false" aria-controls="todoMain"><span id="tabTodoTxt">미션</span><span class="tabn mono" id="tabTodoN" hidden>0</span></button>
     </nav>
 
     <div id="dexHead">
@@ -428,7 +441,7 @@ html[data-wide] .appfoot{max-width:900px}
                placeholder="카드명·기술·효과 검색 (독, 리자몽, heal…)">
         <button class="clr" id="qclr" hidden aria-label="검색어 지우기">✕</button>
       </div>
-      <button class="ftab" id="ptog" aria-expanded="false">필터 <span class="bdg" id="fcount" hidden>0</span></button>
+      <button class="ftab" id="ptog" aria-expanded="false"><span id="ptogLbl">필터</span> <span class="bdg" id="fcount" hidden>0</span></button>
     </div>
 
     <div class="chiprow" id="typeRow">
@@ -446,35 +459,35 @@ html[data-wide] .appfoot{max-width:900px}
 
     <div class="panel" id="panel" hidden>
       <div class="prow">
-        <span class="lab">코스트</span>
+        <span class="lab" id="labCost">코스트</span>
         <div class="chips" id="costChips" role="group" aria-label="필요 에너지"></div>
         <div class="seg" id="costMode" role="group" aria-label="코스트 기준">
-          <button data-m="under" aria-pressed="true">이하</button>
-          <button data-m="exact" aria-pressed="false">정확히</button>
+          <button data-m="under" id="costUnder" aria-pressed="true">이하</button>
+          <button data-m="exact" id="costExact" aria-pressed="false">정확히</button>
         </div>
       </div>
       <div class="prow">
-        <span class="lab en">기술 에너지</span>
+        <span class="lab en" id="labAtkEn">기술 에너지</span>
         <div class="chips en" id="enChips" role="group" aria-label="기술 에너지"></div>
       </div>
       <div class="prow">
-        <span class="lab rt">후퇴</span>
+        <span class="lab rt" id="labRetreat">후퇴</span>
         <div class="chips rt" id="rtChips" role="group" aria-label="후퇴 코스트"></div>
       </div>
       <div class="prow">
-        <span class="lab">조건</span>
+        <span class="lab" id="labFlags">조건</span>
         <div class="chips" id="miscChips" role="group" aria-label="기타 조건"></div>
       </div>
       <div class="prow">
-        <span class="lab">진화</span>
+        <span class="lab" id="labStage">진화</span>
         <div class="chips" id="stageChips" role="group" aria-label="진화 단계"></div>
         <div class="seg" id="fxMode" role="group" aria-label="효과 조합">
-          <button data-m="and" aria-pressed="true">모두</button>
-          <button data-m="or" aria-pressed="false">하나라도</button>
+          <button data-m="and" id="fxAnd" aria-pressed="true">모두</button>
+          <button data-m="or" id="fxOr" aria-pressed="false">하나라도</button>
         </div>
       </div>
       <div class="prow">
-        <span class="lab">세트</span>
+        <span class="lab" id="labSet">세트</span>
         <select class="sel" id="setSel" aria-label="확장팩"></select>
         <button class="reset" id="reset">초기화</button>
       </div>
@@ -488,17 +501,17 @@ html[data-wide] .appfoot{max-width:900px}
     <span class="mcount" id="cnt"></span>
     <span class="sp"></span>
     <select id="sort" aria-label="정렬">
-      <option value="new">최신 카드순</option>
-      <option value="name">이름순</option>
-      <option value="hp">HP 높은순</option>
-      <option value="cost">코스트 낮은순</option>
+      <option value="new" id="sortNew">최신 카드순</option>
+      <option value="name" id="sortName">이름순</option>
+      <option value="hp" id="sortHp">HP 높은순</option>
+      <option value="cost" id="sortCost">코스트 낮은순</option>
     </select>
   </div>
   <div class="firsthint" id="firsthint">카드 오른쪽 아래 <b>＋</b>를 누르면 덱 후보에 담겨요. 담은 카드는 아래 <b>덱 후보</b>에 모입니다.</div>
   <div class="grid" id="grid"></div>
   <button class="morebtn" id="more" hidden></button>
   <div class="empty" id="empty" hidden>
-    <b>맞는 카드가 없어요</b>
+    <b id="emptyTitle">맞는 카드가 없어요</b>
     <span id="emptyHint">검색어나 필터를 조금 풀어 보세요.</span>
     <br><button id="emptyReset">필터 초기화</button>
   </div>
@@ -507,22 +520,22 @@ html[data-wide] .appfoot{max-width:900px}
 <main class="wrap" id="todoMain" hidden>
   <div class="todo-sum" id="todoSum"></div>
   <div class="todo-list" id="todoList"></div>
-  <button class="promptlink todo-ask" type="button" data-web-note="미션 일정은 기기 캘린더/알림에 등록해 주세요.">
+  <button class="promptlink todo-ask" id="todoAsk" type="button" data-web-note="미션 일정은 기기 캘린더/알림에 등록해 주세요.">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15L6 16.5Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
-    <div>기기 알림으로 챙기기<small>미션 일정은 기기 캘린더/알림에 등록해 주세요</small></div>
+    <div><span id="todoAskT">기기 알림으로 챙기기</span><small id="todoAskS">미션 일정은 기기 캘린더/알림에 등록해 주세요</small></div>
   </button>
-  <p class="todo-foot">완료한 미션을 체크해 두면 그 이벤트 알림은 다시 재촉하지 않아요. 체크 상태는 이 브라우저에 저장되고, 지난 이벤트는 아래에 흐리게 모여요.</p>
+  <p class="todo-foot" id="todoFoot">완료한 미션을 체크해 두면 그 이벤트 알림은 다시 재촉하지 않아요. 체크 상태는 이 브라우저에 저장되고, 지난 이벤트는 아래에 흐리게 모여요.</p>
 </main>
 
-<footer class="appfoot" aria-label="앱 정보">
-  <p class="disclaimer">비공식 팬 메이드 도구입니다. Nintendo, Creatures, GAME FREAK, The Pokémon Company, DeNA와 무관합니다.</p>
-  <p class="appfoot-sub">TCGP Deck Lab · 오프라인 PWA · <span id="appVer">v1</span></p>
+<footer class="appfoot" id="appFoot" aria-label="앱 정보">
+  <p class="disclaimer" id="disclaimer">비공식 팬 메이드 도구입니다. Nintendo, Creatures, GAME FREAK, The Pokémon Company, DeNA와 무관합니다.</p>
+  <p class="appfoot-sub"><span id="appFootSub">TCGP Deck Lab · 오프라인 PWA</span> · <span id="appVer">v2</span></p>
 </footer>
 
 <div class="tray" id="tray" hidden>
   <div class="trayin">
     <div class="tl">
-      <b>덱 후보 <span class="n mono" id="trayN">0</span><span class="of">/20장</span></b>
+      <b><span id="trayLbl">덱 후보</span> <span class="n mono" id="trayN">0</span><span class="of" id="trayOf">/20장</span></b>
       <div class="bar" id="trayBar"></div>
     </div>
     <button class="go" id="openDeck2">보기</button>
@@ -603,6 +616,12 @@ var FX = [
   {id:"opp_hand",   label:"핸드 견제", re:/discard [^.]{0,50}from your opponent's hand|opponent discards cards from their hand|opponent shuffles? their hand into their deck|each player shuffles (the cards in )?their hand into their deck|look at [^.]{0,60}opponent's hand|opponent reveals? (their hand|a random card from their hand)|a card is chosen at random from your opponent's hand|from among both player's hands is chosen at random|(opponent|they) can't (use|play) [^.]{0,50}from their hand|상대의 패에서 [^.]{0,25}(보|트래쉬)|상대의 패[를의]? ?[^.]{0,25}(보|볼)|상대는 [^.]{0,20}패가 [^.]{0,10}패에서 카드를 트래쉬|(상대는|상대에게) [^.]{0,10}패를 덱으로 되돌려 섞|각 플레이어는 자신의 패를 덱으로 되돌려 섞|서로의 패에서 카드 1장이 랜덤으로 선택|상대[는가] 자신의 패를 공개|상대는 자신의 패에서 [^.]{0,25}공개|상대에게 자신의 패를 공개하게|상대의 패에서 카드 1장이 랜덤으로 선택|(상대는|상대가) [^.]{0,25}패에서 [^.]{0,30}(사용할 수 없다|진화시킬 수 없다)/i},
 ];
 var FXMAP = {}; FX.forEach(function(f){ FXMAP[f.id] = f; });
+var FX_EN = {poison:"Poison", burn:"Burned", paralyze:"Paralyzed", sleep:"Asleep", confuse:"Confused",
+  energy_boost:"Energy Boost", energy_move:"Energy Move", bench:"Bench Attack", aoe:"Area Attack",
+  snipe:"Snipe", random_dmg:"Random Attack", counter:"Counter", shield:"Damage Reduction",
+  heal:"Heal", draw:"Draw", search:"Search", coin:"Coin Flip", ko:"Knock Out", switch:"Switch",
+  opp_energy:"Energy Disrupt", opp_hand:"Hand Disrupt"};
+function fxLabel(f, lang){ return (lang === "en") ? (FX_EN[f.id] || f.label) : f.label; }
 
 var TYPE_ORDER = ["전체","풀","불꽃","물","번개","초","격투","악","강철","드래곤","무색","트레이너"];
 /* 기술 사용에 필요한 에너지(공격 에너지) — 기술 코스트에는 '드래곤' 에너지 토큰이 없다 */
@@ -610,6 +629,31 @@ var EN_ORDER = ["전체","무색만","풀","불꽃","물","번개","초","격투
 var SUB_ORDER  = ["전체","서포트","아이템","포켓몬의 도구","스타디움"];
 var STAGES     = ["기본","1진화","2진화"];
 var SETBYCODE   = {};
+
+/* ---------------------------------------------------------------- KO/EN 언어 (순수 함수)
+   카드 데이터는 한국어(k·t·st·wk·at.k·ab.k·txk…)와 영문(e·x·at.e·ab.e·tx…)을 함께 갖는다.
+   화면에 보이는 라벨만 언어에 맞춰 바꾸고, 필터 상태·저장 키의 내부 값(한국어)은 그대로 둔다. */
+var LANG_KEY = "tcgp.lang";
+var TYPE_EN = { "전체":"All", "풀":"Grass", "불꽃":"Fire", "물":"Water", "번개":"Lightning", "초":"Psychic", "격투":"Fighting", "악":"Darkness", "강철":"Metal", "드래곤":"Dragon", "무색":"Colorless", "트레이너":"Trainer" };
+var SUB_EN = { "전체":"All", "서포트":"Supporter", "아이템":"Item", "포켓몬의 도구":"Pokémon Tool", "스타디움":"Stadium" };
+var STAGE_EN = { "기본":"Basic", "1진화":"Stage 1", "2진화":"Stage 2" };
+var EN_TYPE_EN = { "전체":"All", "무색만":"Colorless only", "풀":"Grass", "불꽃":"Fire", "물":"Water", "번개":"Lightning", "초":"Psychic", "격투":"Fighting", "악":"Darkness", "강철":"Metal" };
+var KIND_EN = { "미션":"Mission", "접속 보상":"Login Bonus", "배틀":"Battle", "팩·배틀":"Pack · Battle", "이벤트":"Event", "랭크":"Rank" };
+var TODO_DOW_EN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+/* 저장값('ko'/'en')이 있으면 그대로, 없으면 navigator.language가 ko로 시작할 때만 한국어, 그 밖은 영어.
+   브라우저 언어를 알 수 없으면(테스트 등) 기본 화면인 한국어로 둔다. */
+function tcgpDetectLang(stored, navLang){
+  if (stored === "ko" || stored === "en") return stored;
+  var n = navLang == null ? "" : String(navLang).toLowerCase();
+  if (!n) return "ko";
+  return n.indexOf("ko") === 0 ? "ko" : "en";
+}
+function typeLabel(x, lang){ return (lang === "en" && TYPE_EN[x]) ? TYPE_EN[x] : x; }
+function subLabel(x, lang){ return (lang === "en" && SUB_EN[x]) ? SUB_EN[x] : x; }
+function stageLabel(x, lang){ return (lang === "en" && STAGE_EN[x]) ? STAGE_EN[x] : x; }
+function enLabel(x, lang){ return (lang === "en" && EN_TYPE_EN[x]) ? EN_TYPE_EN[x] : x; }
+function kindLabel(x, lang){ return (lang === "en" && KIND_EN[x]) ? KIND_EN[x] : x; }
+function qrEnergyLabel(k, lang){ var e = qrEnergyByKo(k); return (lang === "en" && e && e.en) ? e.en : k; }
 
 function norm(s){ return String(s==null?"":s).toLowerCase().replace(/\s+/g," ").trim(); }
 function nospace(s){ return s.replace(/[\s\u00a0]+/g,""); }
@@ -810,10 +854,11 @@ function filterCards(cards, st){
   return out;
 }
 
-function sortCards(list, sort){
+function sortCards(list, sort, lang){
   var a = list.slice();
   if (sort === "name"){
-    a.sort(function(x,y){ return String(x.k).localeCompare(String(y.k),"ko"); });
+    if (lang === "en") a.sort(function(x,y){ return String(x.e||x.k).localeCompare(String(y.e||y.k),"en"); });
+    else a.sort(function(x,y){ return String(x.k).localeCompare(String(y.k),"ko"); });
   } else if (sort === "hp"){
     a.sort(function(x,y){ return (y.hp||0)-(x.hp||0) || x.idx-y.idx; });
   } else if (sort === "cost"){
@@ -845,24 +890,38 @@ function activeFilterCount(st){
 var TODO_PREFIX = "ptcgp.todo.";
 var TODO_EVENTS = [
   {id:"winter-holiday-promo", title:"윈터 홀리데이 테마 프로모 카드 미션", kind:"미션",
+   titleEn:"Winter Holiday Theme Promo Card Mission", kindEn:"Mission",
+   noteEn:"★1 theme promo rewards: Stantler, Alcremie, and Delibird",
    start:null, end:"2026-12-26T14:59:00+09:00",
    note:"★1 테마 프로모 3종 노라키·마휘핑·딜리버드 보상 수령"},
   {id:"new-year-gift", title:"뉴 이어 기프트 미션", kind:"접속 보상",
+   titleEn:"New Year Gift Mission", kindEn:"Login Bonus",
+   noteEn:"14-day login rewards · Piplup goods, packs, hourglasses, and more",
    start:"2026-12-25T15:00:00+09:00", end:null,
    note:"14일 접속 보상 · 팽도리 굿즈·팩·모래시계 등"},
   {id:"c2-emblem-battle", title:"은빛 바다의 전설 엠블럼 & 배틀 응원 미션", kind:"배틀",
+   titleEn:"Legend of the Silver Ocean Emblem Event & Battle Rally Missions", kindEn:"Battle",
+   noteEn:"Emblems at 1 · 3 · 5 · 9 wins · 15 battles & 5 wins: 60 Pack Hourglasses · 5,000 Shinedust",
    start:null, end:"2026-12-31T14:59:00+09:00",
    note:"누적 1·3·5·9승 엠블럼 · 15판·5승 모래시계 60·빛의 모래 5,000"},
   {id:"promo-c2-battle", title:"프로모 카드 팩 C시리즈 제2탄 & C2·C1 한정 배틀", kind:"팩·배틀",
+   titleEn:"Promo Card Pack Series C Vol. 2 & C2 · C1 Limited Battle", kindEn:"Pack · Battle",
+   noteEn:"Promo Card Pack Series C Vol. 2 · Legend of the Silver Ocean (C2) & C1 limited battles",
    start:"2027-01-01T15:00:00+09:00", end:"2027-01-15T14:59:00+09:00",
    note:"프로모 카드 팩 C시리즈 제2탄 · 은빛 바다의 전설(C2)·C1 한정 배틀"},
   {id:"light-relay-promo", title:"빛의 릴레이 테마 프로모 카드 이벤트", kind:"이벤트",
+   titleEn:"Light Relay Theme Promo Card Event", kindEn:"Event",
+   noteEn:"3 weeks of stage-by-stage ★1 promos",
    start:"2027-01-08T15:00:00+09:00", end:"2027-01-28T14:59:00+09:00",
    note:"3주간 단계별 ★1 프로모"},
   {id:"rank-season-c2", title:"랭크 매치 시즌 C2", kind:"랭크",
+   titleEn:"Ranked Match Season C2", kindEn:"Rank",
+   noteEn:"Ranked Match Season C2 period",
    start:"2027-01-13T15:00:00+09:00", end:"2027-01-27T14:59:00+09:00",
    note:"랭크 매치 시즌 C2 진행 기간"},
   {id:"elite-deck-mission", title:"편리한 카드 획득 & 엘리트 덱 선물 미션", kind:"미션",
+   titleEn:"Easy Card Acquisition & Elite Deck Gift Mission", kindEn:"Mission",
+   noteEn:"Mega Rayquaza ex deck gift · Elite deck missions",
    start:null, end:"2027-01-27T14:59:00+09:00",
    note:"메가레쿠쟈 ex 덱 선물 · 엘리트 덱 미션",
    rentalEnd:"2027-01-28T09:59:00+09:00"}
@@ -884,33 +943,36 @@ function kstParts(ms){
           hh:d.getUTCHours(), mm:d.getUTCMinutes(), dow:d.getUTCDay()};
 }
 function kstHM(ms){ var p = kstParts(ms); return (p.hh<10?"0":"")+p.hh + ":" + (p.mm<10?"0":"")+p.mm; }
-function kstFmt(ms, withYear){
+function kstFmt(ms, withYear, lang){
   var p = kstParts(ms);
+  if (lang === "en") return (withYear ? p.y + "." : "") + p.m + "." + p.d + " (" + TODO_DOW_EN[p.dow] + ") " + kstHM(ms);
   return (withYear ? p.y + "." : "") + p.m + "." + p.d + "(" + TODO_DOW[p.dow] + ") " + kstHM(ms);
 }
 /* D-Day 배지: {state:"active"|"upcoming"|"ended", text, urgent, days} */
-function todoBadge(ev, now){
+function todoBadge(ev, now, lang){
+  var en = lang === "en";
   var nowMs = todoMs(now); if (nowMs === null) nowMs = Date.now();
   var s = todoMs(ev.start), e = todoMs(ev.end);
-  if (e !== null && nowMs >= e) return {state:"ended", text:"종료", urgent:false, days:0};
+  if (e !== null && nowMs >= e) return {state:"ended", text: en ? "Ended" : "종료", urgent:false, days:0};
   if (s !== null && nowMs < s){
     var ds = kstDay(s) - kstDay(nowMs);
-    if (ds <= 0) return {state:"upcoming", text:"오늘 " + kstHM(s) + " 시작", urgent:false, days:0};
-    return {state:"upcoming", text:"시작 D-" + ds, urgent:false, days:ds};
+    if (ds <= 0) return {state:"upcoming", text: en ? "Starts today " + kstHM(s) : "오늘 " + kstHM(s) + " 시작", urgent:false, days:0};
+    return {state:"upcoming", text: en ? ("Starts in " + ds + (ds === 1 ? " day" : " days")) : ("시작 D-" + ds), urgent:false, days:ds};
   }
-  if (e === null) return {state:"active", text:"진행 중", urgent:false, days:null};
+  if (e === null) return {state:"active", text: en ? "Ongoing" : "진행 중", urgent:false, days:null};
   var de = kstDay(e) - kstDay(nowMs);
-  if (de <= 0) return {state:"active", text:"오늘 " + kstHM(e) + " 마감", urgent:true, days:0};
-  return {state:"active", text:"D-" + de, urgent:de <= 1, days:de};
+  if (de <= 0) return {state:"active", text: en ? "Ends today " + kstHM(e) : "오늘 " + kstHM(e) + " 마감", urgent:true, days:0};
+  return {state:"active", text: en ? ("Ends in " + de + (de === 1 ? " day" : " days")) : ("D-" + de), urgent:de <= 1, days:de};
 }
-function todoPeriod(ev){
+function todoPeriod(ev, lang){
+  var en = lang === "en";
   var s = todoMs(ev.start), e = todoMs(ev.end);
   if (s !== null && e !== null){
     var sameYear = kstParts(s).y === kstParts(e).y;
-    return kstFmt(s, true) + " ~ " + kstFmt(e, !sameYear);
+    return kstFmt(s, true, lang) + " ~ " + kstFmt(e, !sameYear, lang);
   }
-  if (e !== null) return kstFmt(e, true) + " 마감";
-  if (s !== null) return kstFmt(s, true) + " 시작";
+  if (e !== null) return kstFmt(e, true, lang) + (en ? " ends" : " 마감");
+  if (s !== null) return kstFmt(s, true, lang) + (en ? " starts" : " 시작");
   return "";
 }
 /* state values(키→문자열)에서 ptcgp.todo.<id> = "1" 인 항목만 완료로 모은다 */
@@ -962,7 +1024,10 @@ function chipOpenKey(id){ return CHIP_OPEN_PREFIX + id; }
 function chipOpenParse(v){ return v === "1" || v === 1 || v === "true" || v === true; }
 function chipOpenStore(open){ return open ? "1" : "0"; }
 function chipToggle(open){ return !open; }
-function chipAriaLabel(name, open){ return name + (open ? " 접기" : " 펼치기"); }
+function chipAriaLabel(name, open, lang){
+  if (lang === "en") return name + (open ? " collapse" : " expand");
+  return name + (open ? " 접기" : " 펼치기");
+}
 /* ================================================================ 덱 QR 코드 (PTCG Pocket 공식 2D 덱 코드)
    페이로드 = base64( u8 trainer_count, trainer_count×u24be(트레이너 id),
                     u8 pokemon_count, pokemon_count×u24be(포켓몬 id),
@@ -1360,7 +1425,7 @@ function qrEncode(text, opts){
   return {version: version, size: bestM.length, mask: bestMask, matrix: bestM};
 }
 /* QR 행렬 → SVG (흰 여백 quiet zone 4모듈 포함, 외부 요청 없음) */
-function qrSvg(qr, opts){
+function qrSvg(qr, opts, lang){
   var border = (opts && opts.border !== undefined) ? opts.border : 4;
   var N = qr.size, dim = N + border * 2, d = "";
   for (var y=0;y<N;y++){
@@ -1374,7 +1439,7 @@ function qrSvg(qr, opts){
       } else x++;
     }
   }
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + " " + dim + '" shape-rendering="crispEdges" role="img" aria-label="덱 QR 코드">' +
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + " " + dim + '" shape-rendering="crispEdges" role="img" aria-label="' + (lang === "en" ? "Deck QR code" : "덱 QR 코드") + '">' +
     '<rect width="' + dim + '" height="' + dim + '" fill="#ffffff"/>' +
     '<path d="' + d + '" fill="#000000"/></svg>';
 }
@@ -1397,6 +1462,15 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
   var CARDS = buildIndex(DATA.cards.slice(), DATA.sets);
   var byId = {};
   CARDS.forEach(function(c){ byId[c.i] = c; });
+  var lang = "ko";          /* "ko" | "en" — init 에서 저장값/브라우저 언어로 정한다 */
+  var curDetailId = null;   /* 열려 있는 카드 상세의 카드 id (언어 전환 시 다시 그리기용) */
+  var NAME_EN = {};         /* 한국어 카드명 → 영문명 (진화 표시) */
+  CARDS.forEach(function(c){ if (c.k && c.e && !NAME_EN[c.k]) NAME_EN[c.k] = c.e; });
+  function L(ko, en){ return lang === "en" ? en : ko; }
+  function cardName(c){ return lang === "en" ? (c.e || c.k) : c.k; }
+  function altName(o){ if (!o) return ""; if (lang === "en") return (o.k && o.k !== o.e) ? o.k : ""; return (o.e && o.e !== o.k) ? o.e : ""; }
+  function evoName(ko){ return lang === "en" ? (NAME_EN[ko] || ko) : ko; }
+  function pickText(o, xKey, kKey){ return lang === "en" ? (o[xKey] || o[kKey] || "") : (o[kKey] || o[xKey] || ""); }
 
   var state = {
     q:"", type:"전체", sub:"전체", cost:null, costMode:"under",
@@ -1436,8 +1510,8 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
   function copiesOf(id){ var v = picks.get(id); return v ? v.length : 0; }
   function addPick(id){
     var cur = picks.get(id) || [];
-    if (cur.length >= 2){ toast("같은 카드는 2장까지 담을 수 있어요"); return false; }
-    if (deckTotal() >= 20){ toast("덱 후보가 20장으로 가득 찼어요"); return false; }
+    if (cur.length >= 2){ toast(L("같은 카드는 2장까지 담을 수 있어요", "You can add up to 2 copies of a card.")); return false; }
+    if (deckTotal() >= 20){ toast(L("덱 후보가 20장으로 가득 찼어요", "Deck picks are full (20 cards).")); return false; }
     var slot = cur.length === 0 ? "0" : "1";
     try { localStorage.setItem(DKEY + id + "." + slot, String(seq)); } catch(e){}
     cur.push({slot:slot, ord:seq}); seq += 1;
@@ -1485,6 +1559,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     }).join("") + "</span>";
   }
   function setKo(code){ var s = SETBYCODE[code]; return s ? s.k : code; }
+  function setEn(code){ var s = SETBYCODE[code]; return s ? (s.e || s.k) : code; }
   function setShort(code){ return code.toUpperCase(); }
   function printsOf(c){ return c.pr || []; }
   function repPrint(c){
@@ -1496,15 +1571,22 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
   function codeLabel(c){
     return c.i.toUpperCase().replace("-", "·");
   }
-  function snippet(c){
+  function snippet(c, lg){
+    var en = (lg || lang) === "en";
     var t = "";
-    if (c.at.length && (c.at[0].xk || c.at[0].x)) t = c.at[0].xk || c.at[0].x;
-    else if (c.txk || c.tx) t = c.txk || c.tx;
-    else if (c.at.length && c.at[1] && (c.at[1].xk || c.at[1].x)) t = c.at[1].xk || c.at[1].x;
-    else if (c.ab && (c.ab.xk || c.ab.x)) t = c.ab.xk || c.ab.x;
+    function pick(o){ return en ? (o.x || o.xk || "") : (o.xk || o.x || ""); }
+    if (c.at.length && (c.at[0].x || c.at[0].xk)) t = pick(c.at[0]);
+    else if (c.tx || c.txk) t = en ? (c.tx || c.txk) : (c.txk || c.tx);
+    else if (c.at.length && c.at[1] && (c.at[1].x || c.at[1].xk)) t = pick(c.at[1]);
+    else if (c.ab && (c.ab.x || c.ab.xk)) t = pick(c.ab);
     return t;
   }
-  function origHTML(en){
+  /* 접힌 원문 보기: 한국어 화면에서는 영문 원문을, 영어 화면에서는 한국어 문구를 보여 준다. */
+  function origHTML(en, ko){
+    if (lang === "en"){
+      if (!ko) return "";
+      return '<details class="orig"><summary>Korean text</summary><div class="tx en">' + esc(ko) + "</div></details>";
+    }
     if (!en) return "";
     return '<details class="orig"><summary>원문 보기</summary><div class="tx en">' + esc(en) + "</div></details>";
   }
@@ -1520,14 +1602,14 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var t = document.getElementById("typeChips");
     t.innerHTML = TYPE_ORDER.map(function(x){
       var dot = (x === "전체" || x === "트레이너") ? "" : "var(--c-" + x + ")";
-      return chipHTML(x, state.type === x, 'data-type="' + esc(x) + '"', dot);
+      return chipHTML(typeLabel(x, lang), state.type === x, 'data-type="' + esc(x) + '"', dot);
     }).join("");
     var sub = document.getElementById("subChips");
     var subRow = document.getElementById("subRow");
     if (state.type === "트레이너"){
       subRow.hidden = false;
       sub.innerHTML = SUB_ORDER.map(function(x){
-        return chipHTML(x, state.sub === x, 'data-sub="' + esc(x) + '"');
+        return chipHTML(subLabel(x, lang), state.sub === x, 'data-sub="' + esc(x) + '"');
       }).join("");
     } else {
       subRow.hidden = true;
@@ -1538,10 +1620,11 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
 
   /* ------------------------------------------------------- 칩 줄 펼침 */
   var CHIPROW_UI = {
-    type:{row:"typeRow", btn:"typeExp", name:"타입 칩"},
-    sub:{row:"subRow", btn:"subExp", name:"트레이너 종류 칩"},
-    fx:{row:"fxRow", btn:"fxExp", name:"효과 칩"}
+    type:{row:"typeRow", btn:"typeExp", name:"타입 칩", nameEn:"Type chips"},
+    sub:{row:"subRow", btn:"subExp", name:"트레이너 종류 칩", nameEn:"Trainer type chips"},
+    fx:{row:"fxRow", btn:"fxExp", name:"효과 칩", nameEn:"Effect chips"}
   };
+  function chipRowName(id){ var ui = CHIPROW_UI[id]; return L(ui.name, ui.nameEn); }
   var chipOpenState = {};
   function loadChipOpenState(){
     CHIP_ROWS.forEach(function(id){
@@ -1555,7 +1638,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     document.getElementById(ui.row).classList.toggle("open", open);
     var btn = document.getElementById(ui.btn);
     btn.setAttribute("aria-expanded", open ? "true" : "false");
-    btn.setAttribute("aria-label", chipAriaLabel(ui.name, open));
+    btn.setAttribute("aria-label", chipAriaLabel(chipRowName(id), open, lang));
   }
   function setChipOpen(id, open){
     chipOpenState[id] = !!open;
@@ -1567,7 +1650,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var el = document.getElementById("enChips");
     el.innerHTML = EN_ORDER.map(function(x){
       var dot = x === "전체" ? "" : "var(--c-" + (x === "무색만" ? "무색" : x) + ")";
-      return chipHTML(x, enChipPressed(state.en, x), 'data-en="' + esc(x) + '"', dot);
+      return chipHTML(enLabel(x, lang), enChipPressed(state.en, x), 'data-en="' + esc(x) + '"', dot);
     }).join("");
   }
 
@@ -1575,20 +1658,20 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var el = document.getElementById("fxChips");
     el.innerHTML = FX.map(function(f){
       var on = state.fx.indexOf(f.id) >= 0;
-      return '<button class="chip fx" aria-pressed="' + (on?"true":"false") + '" data-fx="' + f.id + '">' + esc(f.label) + "</button>";
+      return '<button class="chip fx" aria-pressed="' + (on?"true":"false") + '" data-fx="' + f.id + '">' + esc(fxLabel(f, lang)) + "</button>";
     }).join("");
   }
 
   function renderPanelChips(){
     var cost = document.getElementById("costChips");
-    var opts = [{v:null,l:"전체"},{v:0,l:"0"},{v:1,l:"1"},{v:2,l:"2"},{v:3,l:"3"},{v:4,l:"4+"}];
+    var opts = [{v:null,l:L("전체","All")},{v:0,l:"0"},{v:1,l:"1"},{v:2,l:"2"},{v:3,l:"3"},{v:4,l:"4+"}];
     cost.innerHTML = opts.map(function(o){
       var on = (o.v === null) ? state.cost === null : state.cost === o.v;
       return '<button class="chip" aria-pressed="' + (on?"true":"false") + '" data-cost="' + (o.v===null?"":o.v) + '">' + o.l + "</button>";
     }).join("");
     var rt = document.getElementById("rtChips");
     /* 데이터 최대 후퇴 코스트 = 4 (5 이상 없음) → 마지막 칸은 4 */
-    var ropts = [{v:null,l:"전체"},{v:0,l:"0"},{v:1,l:"1"},{v:2,l:"2"},{v:3,l:"3"},{v:4,l:"4"}];
+    var ropts = [{v:null,l:L("전체","All")},{v:0,l:"0"},{v:1,l:"1"},{v:2,l:"2"},{v:3,l:"3"},{v:4,l:"4"}];
     rt.innerHTML = ropts.map(function(o){
       var on = (o.v === null) ? state.rt === null : state.rt === o.v;
       return '<button class="chip" aria-pressed="' + (on?"true":"false") + '" data-rt="' + (o.v===null?"":o.v) + '">' + o.l + "</button>";
@@ -1596,11 +1679,11 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var misc = document.getElementById("miscChips");
     misc.innerHTML =
       '<button class="chip" aria-pressed="' + (state.badge==="ex"?"true":"false") + '" data-badge="ex">ex</button>' +
-      '<button class="chip" aria-pressed="' + (state.badge==="normal"?"true":"false") + '" data-badge="normal">일반</button>';
+      '<button class="chip" aria-pressed="' + (state.badge==="normal"?"true":"false") + '" data-badge="normal">' + L("일반", "Regular") + '</button>';
     var st = document.getElementById("stageChips");
     st.innerHTML = STAGES.map(function(s){
       var on = state.stages.indexOf(s) >= 0;
-      return '<button class="chip" aria-pressed="' + (on?"true":"false") + '" data-stage="' + s + '">' + s + "</button>";
+      return '<button class="chip" aria-pressed="' + (on?"true":"false") + '" data-stage="' + s + '">' + stageLabel(s, lang) + "</button>";
     }).join("");
     document.getElementById("fcount").hidden = activeFilterCount(state) === 0;
     document.getElementById("fcount").textContent = activeFilterCount(state);
@@ -1608,9 +1691,10 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
 
   function renderSetSelect(){
     var sel = document.getElementById("setSel");
-    var html = '<option value="all">모든 세트 (' + DATA.sets.length + ')</option>';
+    var html = '<option value="all">' + L("모든 세트 (", "All sets (") + DATA.sets.length + ")</option>";
     html += DATA.sets.map(function(s){
-      return '<option value="' + s.c + '">' + esc(s.k) + " · " + esc(s.e) + "</option>";
+      var lab = lang === "en" ? esc(s.e || s.k) : (esc(s.k) + " · " + esc(s.e));
+      return '<option value="' + s.c + '">' + lab + "</option>";
     }).join("");
     sel.innerHTML = html;
     sel.value = state.set;
@@ -1620,26 +1704,26 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
   function tileHTML(c){
     var copies = copiesOf(c.i);
     var tags = "";
-    if (c.st) tags += '<span class="tg">' + esc(c.st) + "</span>";
+    if (c.st) tags += '<span class="tg">' + esc(stageLabel(c.st, lang)) + "</span>";
     if (c.ex) tags += '<span class="tg ex">ex</span>';
-    if (c.mg) tags += '<span class="tg mg">메가</span>';
-    if (c.g === "t") tags += '<span class="tg">' + esc(c.t) + "</span>";
+    if (c.mg) tags += '<span class="tg mg">' + L("메가", "Mega") + "</span>";
+    if (c.g === "t") tags += '<span class="tg">' + esc(subLabel(c.t, lang)) + "</span>";
 
     var atk = "";
     if (c.at.length){
       var a = c.at[0];
       atk = '<div class="atk">' + pips(a.c) +
-        '<span class="aname">' + esc(a.k || a.e) + "</span>" +
+        '<span class="aname">' + esc(lang === "en" ? (a.e || a.k) : (a.k || a.e)) + "</span>" +
         (a.d != null ? '<span class="admg">' + a.d + "</span>" : "") + "</div>";
     } else if (c.ab){
-      atk = '<div class="atk"><span class="aname">특성 · ' + esc(c.ab.k || c.ab.e) + "</span></div>";
+      atk = '<div class="atk"><span class="aname">' + L("특성", "Ability") + " · " + esc(lang === "en" ? (c.ab.e || c.ab.k) : (c.ab.k || c.ab.e)) + "</span></div>";
     }
     var sn = snippet(c);
 
     return '<div class="tile' + (copies?" picked":"") + '" data-id="' + c.i + '" data-t="' + esc(c.t) + '" ' +
-      'style="--tcol:' + tcol(c.t) + '" role="button" tabindex="0" aria-label="' + esc(c.k) + ' 상세">' +
+      'style="--tcol:' + tcol(c.t) + '" role="button" tabindex="0" aria-label="' + esc(cardName(c)) + L(" 상세", " details") + '">' +
       '<div class="sleeve"><div class="card">' +
-        '<div class="crow"><span class="nm">' + esc(c.k) + "</span>" +
+        '<div class="crow"><span class="nm">' + esc(cardName(c)) + "</span>" +
           (c.hp ? '<span class="hp">' + c.hp + "</span>" : "") + "</div>" +
         '<div class="tbar"></div>' +
         (tags ? '<div class="tags">' + tags + "</div>" : "") +
@@ -1648,7 +1732,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
         '<div class="cfoot"><span class="code mono">' + codeLabel(c) + "</span>" +
           (copies ? '<span class="cnt">×' + copies + "</span>" : "") + "</div>" +
       "</div>" +
-      '<button class="add" data-add="' + c.i + '" aria-label="덱 후보에 담기">＋</button>' +
+      '<button class="add" data-add="' + c.i + '" aria-label="' + L("덱 후보에 담기", "Add to deck picks") + '">＋</button>' +
       "</div></div>";
   }
 
@@ -1660,11 +1744,11 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var more = document.getElementById("more");
     var left = view.length - shown;
     more.hidden = left <= 0;
-    more.textContent = "더 보기 · " + left.toLocaleString() + "장 남음";
+    more.textContent = L("더 보기 · " + left.toLocaleString() + "장 남음", "Show more · " + left.toLocaleString() + " left");
   }
 
   function apply(){
-    view = sortCards(filterCards(CARDS, state), state.sort);
+    view = sortCards(filterCards(CARDS, state), state.sort, lang);
     shown = 0;
     document.getElementById("grid").innerHTML = "";
     if (!view.length){
@@ -1673,13 +1757,15 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
       document.getElementById("more").hidden = true;
       document.getElementById("empty").hidden = false;
       document.getElementById("emptyHint").textContent = state.q
-        ? "‘" + state.q + "’와 맞는 카드를 찾지 못했어요. 효과 문구는 한국어와 영문 원문 모두로 찾을 수 있어요."
-        : "필터를 조금 풀어 보세요.";
+        ? L("‘" + state.q + "’와 맞는 카드를 찾지 못했어요. 효과 문구는 한국어와 영문 원문 모두로 찾을 수 있어요.",
+            "No cards matched ‘" + state.q + "’. Effect text can be searched in both Korean and English.")
+        : L("필터를 조금 풀어 보세요.", "Try loosening the filters.");
     } else {
       document.getElementById("empty").hidden = true;
       renderPage();
     }
-    document.getElementById("cnt").innerHTML = "<b>" + view.length.toLocaleString() + "</b>장 / 전체 " + CARDS.length.toLocaleString() + "장";
+    document.getElementById("cnt").innerHTML = L("<b>" + view.length.toLocaleString() + "</b>장 / 전체 " + CARDS.length.toLocaleString() + "장",
+      "<b>" + view.length.toLocaleString() + "</b> of " + CARDS.length.toLocaleString() + " cards");
     document.getElementById("qclr").hidden = !state.q;
     renderPanelChips();
   }
@@ -1767,67 +1853,78 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
 
   function detailHTML(c){
     var tags = "";
-    if (c.st) tags += '<span class="tg">' + esc(c.st) + "</span>";
+    if (c.st) tags += '<span class="tg">' + esc(stageLabel(c.st, lang)) + "</span>";
     if (c.ex) tags += '<span class="tg ex">ex</span>';
-    if (c.mg) tags += '<span class="tg mg">메가</span>';
-    if (c.pt) tags += '<span class="tg">' + c.pt + "포인트</span>";
+    if (c.mg) tags += '<span class="tg mg">' + L("메가", "Mega") + "</span>";
+    if (c.pt) tags += '<span class="tg">' + (lang === "en" ? c.pt + " pt" : c.pt + "포인트") + "</span>";
+
+    var tyTxt = c.g === "t"
+      ? subLabel(c.t, lang)
+      : typeLabel(c.t, lang) + (c.t2 ? " · " + typeLabel(c.t2, lang) : "") + L(" · 포켓몬", " · Pokémon");
+    var nm = cardName(c), alt = altName(c), rp = repPrint(c);
 
     var h = '<div class="dh" style="--tcol:' + tcol(c.t) + '">' +
-      '<span class="ty">' + esc(c.g === "t" ? c.t : c.t + (c.t2 ? " · " + c.t2 : "") + " · 포켓몬") + "</span>" +
-      "<h2>" + esc(c.k) + "</h2>" +
-      (c.e && c.e !== c.k ? '<div class="en">' + esc(c.e) + "</div>" : '<div class="en"></div>') +
-      '<div class="setline">' + esc(setKo(repPrint(c).s)) + " · " + setShort(repPrint(c).s) + " " + repPrint(c).n + "</div>" +
+      '<span class="ty">' + esc(tyTxt) + "</span>" +
+      "<h2>" + esc(nm) + "</h2>" +
+      '<div class="en">' + esc(alt) + "</div>" +
+      '<div class="setline">' + esc(lang === "en" ? setEn(rp.s) : setKo(rp.s)) + " · " + setShort(rp.s) + " " + rp.n + "</div>" +
       '<div class="bs">' + tags + "</div></div>";
 
     var stats = '<div class="stats">' +
       '<div class="stat"><b>HP</b><span>' + (c.hp != null ? c.hp : "—") + "</span></div>" +
-      '<div class="stat"><b>약점</b><span>' + (c.wk ? esc(c.wk) : "—") + "</span></div>" +
-      '<div class="stat"><b>후퇴</b><span>' + (c.rt != null ? c.rt : "—") + "</span></div>" +
-      '<div class="stat"><b>코스트</b><span>' + (c.minCost != null ? (c.minCost === c.maxCost ? c.minCost : c.minCost + "~" + c.maxCost) : "—") + "</span></div>" +
+      '<div class="stat"><b>' + L("약점", "Weakness") + "</b><span>" + (c.wk ? esc(typeLabel(c.wk, lang)) : "—") + "</span></div>" +
+      '<div class="stat"><b>' + L("후퇴", "Retreat") + "</b><span>" + (c.rt != null ? c.rt : "—") + "</span></div>" +
+      '<div class="stat"><b>' + L("코스트", "Cost") + "</b><span>" + (c.minCost != null ? (c.minCost === c.maxCost ? c.minCost : c.minCost + "~" + c.maxCost) : "—") + "</span></div>" +
       "</div>";
     h += stats;
 
     if (c.ab){
-      var abKo = c.ab.xk || c.ab.x;
-      h += '<div class="blk"><h3>특성</h3><div class="abox">' +
-        '<div class="at"><span class="tagab">특성</span><b>' + esc(c.ab.k || c.ab.e) + "</b>" +
-        (c.ab.k && c.ab.e ? '<span class="oren">' + esc(c.ab.e) + "</span>" : "") + "</div>" +
-        (abKo ? '<div class="tx">' + esc(abKo) + "</div>" : "") +
-        (c.ab.xk && c.ab.x ? origHTML(c.ab.x) : "") + "</div></div>";
+      var abTxt = pickText(c.ab, "x", "xk");
+      var abName = lang === "en" ? (c.ab.e || c.ab.k) : (c.ab.k || c.ab.e);
+      var abAlt = altName(c.ab);
+      h += '<div class="blk"><h3>' + L("특성", "Ability") + '</h3><div class="abox">' +
+        '<div class="at"><span class="tagab">' + L("특성", "Ability") + "</span><b>" + esc(abName) + "</b>" +
+        (abAlt ? '<span class="oren">' + esc(abAlt) + "</span>" : "") + "</div>" +
+        (abTxt ? '<div class="tx">' + esc(abTxt) + "</div>" : "") +
+        origHTML(c.ab.x, c.ab.xk) + "</div></div>";
     }
     if (c.at.length){
-      h += '<div class="blk"><h3>기술</h3>' + c.at.map(function(a, i){
-        var atKo = a.xk || a.x;
+      h += '<div class="blk"><h3>' + L("기술", "Attacks") + "</h3>" + c.at.map(function(a, i){
+        var atTxt = pickText(a, "x", "xk");
+        var atName = lang === "en" ? (a.e || a.k) : (a.k || a.e);
+        var atAlt = altName(a);
         return '<div class="abox">' +
-          '<div class="at">' + pips(a.c) + "<b>" + esc(a.k || a.e) + "</b>" +
-          (a.k && a.e ? '<span class="oren">' + esc(a.e) + "</span>" : "") +
+          '<div class="at">' + pips(a.c) + "<b>" + esc(atName) + "</b>" +
+          (atAlt ? '<span class="oren">' + esc(atAlt) + "</span>" : "") +
           (a.d != null ? '<span class="ad">' + a.d + "</span>" : "") + "</div>" +
-          (atKo ? '<div class="tx">' + esc(atKo) + "</div>" : "") +
-          (a.xk && a.x ? origHTML(a.x) : "") + "</div>";
+          (atTxt ? '<div class="tx">' + esc(atTxt) + "</div>" : "") +
+          origHTML(a.x, a.xk) + "</div>";
       }).join("") + "</div>";
     }
-    if (c.tx){
-      var txKo = c.txk || c.tx;
-      h += '<div class="blk"><h3>카드 효과</h3><div class="abox"><div class="tx">' + esc(txKo) + "</div>" +
-        (c.txk && c.tx ? origHTML(c.tx) : "") + "</div></div>";
+    if (c.tx || c.txk){
+      var txTxt = lang === "en" ? (c.tx || c.txk) : (c.txk || c.tx);
+      h += '<div class="blk"><h3>' + L("카드 효과", "Card Effect") + '</h3><div class="abox"><div class="tx">' + esc(txTxt) + "</div>" +
+        origHTML(c.tx, c.txk) + "</div></div>";
     }
     if (c.ev || (c.to && c.to.length)){
       var line = "";
-      if (c.ev) line += '<button class="evobtn" data-search="' + esc(c.ev) + '">' + esc(c.ev) + "</button>" +
+      if (c.ev) line += '<button class="evobtn" data-search="' + esc(c.ev) + '">' + esc(evoName(c.ev)) + "</button>" +
         '<span class="arrow">→</span>';
-      line += '<span class="evobtn" style="border-color:var(--ink)">' + esc(c.k) + "</span>";
+      line += '<span class="evobtn" style="border-color:var(--ink)">' + esc(nm) + "</span>";
       if (c.to && c.to.length){
         line += '<span class="arrow">→</span>' + c.to.map(function(n){
-          return '<button class="evobtn" data-search="' + esc(n) + '">' + esc(n) + "</button>";
+          return '<button class="evobtn" data-search="' + esc(n) + '">' + esc(evoName(n)) + "</button>";
         }).join("");
       }
-      h += '<div class="blk"><h3>진화</h3><div class="evoline">' + line + "</div></div>";
+      h += '<div class="blk"><h3>' + L("진화", "Evolution") + '</h3><div class="evoline">' + line + "</div></div>";
     }
 
     var ps = printsOf(c);
-    h += '<div class="blk"><h3>인쇄 ' + ps.length + "장" + (ps.length > 1 ? " · 같은 성능" : "") + "</h3>" +
+    h += '<div class="blk"><h3>' + (lang === "en"
+        ? ps.length + (ps.length > 1 ? " prints · same gameplay" : " print")
+        : ("인쇄 " + ps.length + "장" + (ps.length > 1 ? " · 같은 성능" : ""))) + "</h3>" +
       '<div class="prlist">' + ps.map(function(p){
-        return '<span class="pr"><b>' + esc(setKo(p.s)) + "</b><i>" + setShort(p.s) + " " + p.n + "</i>" +
+        return '<span class="pr"><b>' + esc(lang === "en" ? setEn(p.s) : setKo(p.s)) + "</b><i>" + setShort(p.s) + " " + p.n + "</i>" +
           (p.r ? "<em>" + esc(p.r) + "</em>" : "") + "</span>";
       }).join("") + "</div></div>";
 
@@ -1837,6 +1934,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
   function openDetail(id){
     var c = byId[id];
     if (!c) return;
+    curDetailId = id;
     var body = document.getElementById("detailBody");
     body.innerHTML = detailHTML(c);
     body.scrollTop = 0;
@@ -1848,34 +1946,34 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var n = copiesOf(c.i);
     document.getElementById("detailFoot").innerHTML =
       '<div class="stepper">' +
-        '<button data-step="-1" aria-label="한 장 빼기"' + (n ? "" : " disabled") + ">−</button>" +
+        '<button data-step="-1" aria-label="' + L("한 장 빼기", "Remove one") + '"' + (n ? "" : " disabled") + ">−</button>" +
         '<span class="v">' + n + "</span>" +
-        '<button data-step="1" aria-label="한 장 담기"' + (n >= 2 ? " disabled" : "") + ">＋</button>" +
+        '<button data-step="1" aria-label="' + L("한 장 담기", "Add one") + '"' + (n >= 2 ? " disabled" : "") + ">＋</button>" +
       "</div>" +
       '<button class="addbig' + (n >= 2 ? " done" : "") + '" data-addbig="' + c.i + '">' +
-        (n >= 2 ? "덱 후보에 2장 담김" : n === 1 ? "한 장 더 담기" : "덱 후보에 담기") + "</button>";
+        (n >= 2 ? L("덱 후보에 2장 담김", "2 in deck picks") : n === 1 ? L("한 장 더 담기", "Add one more") : L("덱 후보에 담기", "Add to deck picks")) + "</button>";
   }
 
   function deckBodyHTML(){
     var s = deckStats();
     if (!s.total){
-      return '<div class="dsum"><b>덱 후보</b></div>' +
-        '<div class="hint">아직 담은 카드가 없어요. 카드 오른쪽 아래 <b>＋</b>를 눌러 후보를 모아 보세요.</div>';
+      return '<div class="dsum"><b>' + L("덱 후보", "Deck Picks") + "</b></div>" +
+        '<div class="hint">' + L("아직 담은 카드가 없어요. 카드 오른쪽 아래 <b>＋</b>를 눌러 후보를 모아 보세요.", "No cards yet. Tap <b>＋</b> at the bottom right of a card to collect picks.") + "</div>";
     }
     var order = Object.keys(s.byType).sort(function(a,b){ return s.byType[b]-s.byType[a]; });
     var bar = order.map(function(t){
       return '<i style="width:' + (s.byType[t]/20*100) + '%;background:var(--c-' + t + ')"></i>';
     }).join("");
     var legend = order.map(function(t){
-      return '<span><i class="dot" style="background:var(--c-' + t + ')"></i>' + esc(t) + " " + s.byType[t] + "</span>";
+      return '<span><i class="dot" style="background:var(--c-' + t + ')"></i>' + esc(typeLabel(t, lang)) + " " + s.byType[t] + "</span>";
     }).join("");
 
     var hasBasic = false;
     picks.forEach(function(v,id){ var c = byId[id]; if (c && c.g === "p" && c.st === "기본") hasBasic = true; });
     var msg, cls;
-    if (s.total > 20){ msg = "20장을 넘었어요. " + (s.total-20) + "장을 빼 주세요."; cls = "bad"; }
-    else if (s.total === 20){ msg = hasBasic ? "20장 완성! 기본 포켓몬도 있어요." : "20장이지만 기본 포켓몬이 없어요."; cls = hasBasic ? "ok" : "bad"; }
-    else { msg = (20-s.total) + "장 더 담으면 20장이 돼요." + (hasBasic ? "" : " 기본 포켓몬도 한 장 필요해요."); cls = "hint"; }
+    if (s.total > 20){ msg = L("20장을 넘었어요. " + (s.total-20) + "장을 빼 주세요.", "Over 20 cards. Remove " + (s.total-20) + "."); cls = "bad"; }
+    else if (s.total === 20){ msg = hasBasic ? L("20장 완성! 기본 포켓몬도 있어요.", "20 cards complete! Includes a Basic Pokémon.") : L("20장이지만 기본 포켓몬이 없어요.", "20 cards, but no Basic Pokémon."); cls = hasBasic ? "ok" : "bad"; }
+    else { msg = L((20-s.total) + "장 더 담으면 20장이 돼요." + (hasBasic ? "" : " 기본 포켓몬도 한 장 필요해요."), "Add " + (20-s.total) + " more to reach 20." + (hasBasic ? "" : " You also need a Basic Pokémon.")); cls = "hint"; }
 
     var rows = "";
     var ids = [];
@@ -1883,36 +1981,38 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     ids.sort(function(a,b){
       var A = byId[a], B = byId[b];
       if (!A || !B) return 0;
+      var an = lang === "en" ? (A.e || A.k) : A.k, bn = lang === "en" ? (B.e || B.k) : B.k;
       return (B.g === "p" ? 0 : 1) - (A.g === "p" ? 0 : 1) ||
         (A.minCost == null ? 99 : A.minCost) - (B.minCost == null ? 99 : B.minCost) ||
-        String(A.k).localeCompare(String(B.k), "ko");
+        String(an).localeCompare(String(bn), lang === "en" ? "en" : "ko");
     });
     rows = ids.map(function(id){
       var c = byId[id], n = picks.get(id).length;
       return '<div class="drow" data-did="' + id + '">' +
         '<i class="dot" style="background:var(--c-' + c.t + ')"></i>' +
-        '<span class="nm2">' + esc(c.k) + "</span>" +
+        '<span class="nm2">' + esc(cardName(c)) + "</span>" +
         '<span class="st2">' + (c.hp != null ? "HP" + c.hp : "") + "</span>" +
         '<span class="st2">×' + n + "</span>" +
-        '<button class="rm" data-rm="' + id + '" aria-label="빼기">−</button></div>';
+        '<button class="rm" data-rm="' + id + '" aria-label="' + L("빼기", "Remove") + '">−</button></div>';
     }).join("");
 
-    return '<div class="dsum"><b>덱 후보</b><span class="n">' + s.total + '</span><span class="of">/20장</span>' +
-      '<span class="kinds">' + s.kinds + "종</span></div>" +
+    return '<div class="dsum"><b>' + L("덱 후보", "Deck Picks") + '</b><span class="n">' + s.total + '</span><span class="of">/20</span>' +
+      '<span class="kinds">' + s.kinds + L("종", " kinds") + "</span></div>" +
       '<div class="dbar">' + bar + "</div>" +
       '<div class="legend">' + legend + "</div>" +
       '<div class="hint ' + (cls === "hint" ? "" : cls) + '">' + msg + "</div>" +
-      '<button class="addbig qrbtn" type="button" id="openQrBtn">QR로 내보내기</button>' +
+      '<button class="addbig qrbtn" type="button" id="openQrBtn">' + L("QR로 내보내기", "Export QR") + "</button>" +
       rows;
   }
 
+  function deckFootHTML(){
+    return '<button class="stepper" style="padding:0 12px;height:34px;font-size:12px;font-weight:700" id="clearAll">' + L("비우기", "Clear") + "</button>";
+  }
   function openDeck(){
     var db = document.getElementById("deckBody");
     db.innerHTML = deckBodyHTML();
     db.scrollTop = 0;
-    document.getElementById("deckFoot").innerHTML =
-      '<button class="stepper" style="padding:0 12px;height:34px;font-size:12px;font-weight:700" id="clearAll">비우기</button>' +
-      "";
+    document.getElementById("deckFoot").innerHTML = deckFootHTML();
     /* 웹(PWA) 빌드: 앱 전용 prompt: 링크("덱 밸런스 물어보기")는 일반 웹에서 동작하지 않아 넣지 않는다. */
     showSheet("deckSheet");
   }
@@ -1925,8 +2025,9 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     arr.sort(function(a, b){
       var A = a.c, B = b.c;
       if (A.g !== B.g) return (A.g === "p" ? 0 : 1) - (B.g === "p" ? 0 : 1);
+      var an = lang === "en" ? (A.e || A.k) : A.k, bn = lang === "en" ? (B.e || B.k) : B.k;
       return (A.minCost == null ? 99 : A.minCost) - (B.minCost == null ? 99 : B.minCost) ||
-        String(A.k).localeCompare(String(B.k), "ko");
+        String(an).localeCompare(String(bn), lang === "en" ? "en" : "ko");
     });
     return arr;
   }
@@ -1971,48 +2072,52 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var q = qrEncode(st.res.payload);
     if (!q) return null;
     return {payload: st.res.payload, version: q.version, size: q.size, mask: q.mask,
-            svg: qrSvg(q), png: qrPngDataURL(q.matrix)};
+            svg: qrSvg(q, null, lang), png: qrPngDataURL(q.matrix)};
   }
   function qrBoxMsg(st){
-    if (st.missing.length) return "은빛 바다의 전설(C2) 카드는 덱 코드 번호가 확인된 뒤에 만들 수 있어요.";
-    if (!qrEnergy.length) return "에너지를 1종 이상 고르면 QR이 만들어져요.";
-    if (!st.total) return "덱 후보에 담은 카드가 없어요.";
-    return "QR을 만들 수 없어요.";
+    if (st.missing.length) return L("은빛 바다의 전설(C2) 카드는 덱 코드 번호가 확인된 뒤에 만들 수 있어요.", "Legend of the Silver Ocean (C2) cards can be used once their deck code number is confirmed.");
+    if (!qrEnergy.length) return L("에너지를 1종 이상 고르면 QR이 만들어져요.", "Pick at least one Energy type to generate the QR.");
+    if (!st.total) return L("덱 후보에 담은 카드가 없어요.", "No cards in your deck picks.");
+    return L("QR을 만들 수 없어요.", "Couldn't generate the QR.");
   }
   function qrBodyHTML(){
     var st = qrStatus(), total = st.total;
-    var html = '<div class="dsum"><b>덱 QR 코드</b><span class="n">' + total + '</span><span class="of">/20장</span>' +
+    var html = '<div class="dsum"><b>' + L("덱 QR 코드", "Deck QR Code") + '</b><span class="n">' + total + '</span><span class="of">/20</span>' +
       '<span class="kinds">PTCG Pocket</span></div>';
-    if (total === 20) html += '<div class="hint ok">20장 완성! 아래 QR을 게임에서 스캔하면 덱이 그대로 들어와요.</div>';
-    else if (total > 0) html += '<div class="hint bad">지금 ' + total + '/20장이에요. 20장이 완성돼야 게임에서 불러올 수 있어요. 테스트용으로는 만들 수 있지만 20장 미만 덱은 게임에서 거부될 수 있어요.</div>';
-    html += '<div class="qrsec"><div class="qrlab"><span>에너지</span><span>1~3종 선택</span><span class="n">' + qrEnergy.length + '/3</span></div>' +
-      '<div class="qren" id="qrEnChips" role="group" aria-label="덱 에너지">' +
+    if (total === 20) html += '<div class="hint ok">' + L("20장 완성! 아래 QR을 게임에서 스캔하면 덱이 그대로 들어와요.", "20 cards complete! Scan the QR below in-game to import this deck.") + '</div>';
+    else if (total > 0) html += '<div class="hint bad">' + L(
+      "지금 " + total + "/20장이에요. 20장이 완성돼야 게임에서 불러올 수 있어요. 테스트용으로는 만들 수 있지만 20장 미만 덱은 게임에서 거부될 수 있어요.",
+      "Currently " + total + "/20 cards. The deck needs 20 cards to load in-game. You can still generate a QR for testing, but decks under 20 may be rejected by the game.") + '</div>';
+    html += '<div class="qrsec"><div class="qrlab"><span>' + L("에너지", "Energy") + '</span><span>' + L("1~3종 선택", "Pick 1–3") + '</span><span class="n">' + qrEnergy.length + '/3</span></div>' +
+      '<div class="qren" id="qrEnChips" role="group" aria-label="' + L("덱 에너지", "Deck energy") + '">' +
       QR_ENERGIES.map(function(e){
         var on = qrEnergy.indexOf(e.k) >= 0;
-        return '<button class="chip" type="button" aria-pressed="' + (on ? "true" : "false") + '" data-qren="' + e.k + '"><span class="dot" style="--tc:var(--c-' + e.k + ')"></span>' + e.k + '</button>';
+        return '<button class="chip" type="button" aria-pressed="' + (on ? "true" : "false") + '" data-qren="' + e.k + '"><span class="dot" style="--tc:var(--c-' + e.k + ')"></span>' + esc(qrEnergyLabel(e.k, lang)) + '</button>';
       }).join("") + '</div>' +
-      '<button class="qrlink" type="button" id="qrAuto">포켓몬 타입에서 자동 추천</button></div>';
+      '<button class="qrlink" type="button" id="qrAuto">' + L("포켓몬 타입에서 자동 추천", "Auto-suggest from Pokémon types") + '</button></div>';
     if (st.missing.length){
-      html += '<div class="hint bad">은빛 바다의 전설(C2) 카드 ' + st.missing.length + '종(' +
-        st.missing.map(function(x){ return esc(x.c.k); }).join(", ") + ')은 아직 게임 덱 코드 번호가 확인되지 않아 QR을 만들 수 없어요. C2 카드를 빼고 다시 시도해 주세요.</div>';
+      html += '<div class="hint bad">' + L(
+        "은빛 바다의 전설(C2) 카드 " + st.missing.length + "종(" + st.missing.map(function(x){ return esc(x.c.k); }).join(", ") + ")은 아직 게임 덱 코드 번호가 확인되지 않아 QR을 만들 수 없어요. C2 카드를 빼고 다시 시도해 주세요.",
+        st.missing.length + (st.missing.length === 1 ? " Legend of the Silver Ocean (C2) card (" : " Legend of the Silver Ocean (C2) cards (") + st.missing.map(function(x){ return esc(x.c.e || x.c.k); }).join(", ") + ") doesn't have a confirmed in-game deck code number yet, so the QR can't be generated. Remove the C2 cards and try again.") + '</div>';
     }
-    if (!qrEnergy.length) html += '<div class="hint">에너지를 1종 이상 골라 주세요. 대개 덱에 담긴 포켓몬 타입 1종이면 돼요.</div>';
+    if (!qrEnergy.length) html += '<div class="hint">' + L("에너지를 1종 이상 골라 주세요. 대개 덱에 담긴 포켓몬 타입 1종이면 돼요.", "Pick at least one Energy type. Usually one type from your deck's Pokémon is enough.") + '</div>';
     if (qrCache){
-      html += '<div class="hint">' + esc(qrEnergy.join(" · ")) + ' 에너지로 만들었어요.</div>';
+      html += '<div class="hint">' + L(esc(qrEnergy.join(" · ")) + " 에너지로 만들었어요.", "Generated with " + esc(qrEnergy.map(function(k){ return qrEnergyLabel(k, lang); }).join(" · ")) + " energy.") + '</div>';
       html += '<div class="qrbox" id="qrBox">' + qrCache.svg + '</div>';
-      html += '<div class="qrnote">게임 내 <b>덱 → 새로 만들기 → 코드 스캔 → 저장된 이미지</b> 순서로 불러와요.</div>';
-      html += '<a class="qrlink" id="qrSvg" download="ptcgp-deck-qr.svg" href="' + qrSvgDataUrl(qrCache.svg) + '">SVG 파일로도 저장</a>';
-      html += '<div class="qrmeta">' + qrCache.payload.length + '자 · QR v' + qrCache.version + ' (' + qrCache.size + '×' + qrCache.size + ') · 오류정정 H</div>';
+      html += '<div class="qrnote">' + L("게임 내 <b>덱 → 새로 만들기 → 코드 스캔 → 저장된 이미지</b> 순서로 불러와요.", "In game: <b>Deck → Create New → Scan Code → Saved Image</b>.") + '</div>';
+      html += '<a class="qrlink" id="qrSvg" download="ptcgp-deck-qr.svg" href="' + qrSvgDataUrl(qrCache.svg) + '">' + L("SVG 파일로도 저장", "Save as SVG file") + '</a>';
+      html += '<div class="qrmeta">' + L(qrCache.payload.length + "자 · QR v" + qrCache.version + " (" + qrCache.size + "×" + qrCache.size + ") · 오류정정 H", qrCache.payload.length + " chars · QR v" + qrCache.version + " (" + qrCache.size + "×" + qrCache.size + ") · EC level H") + '</div>';
     } else {
       html += '<div class="qrbox"><div class="qrmsg">' + esc(qrBoxMsg(st)) + '</div></div>';
     }
     return html;
   }
   function qrFootHTML(){
-    var back = '<button class="stepper qrback" type="button" id="qrBack">덱 후보</button>';
-    if (!qrCache) return back + '<span class="addbig qrpng" aria-disabled="true">PNG 저장하기</span>';
-    if (!qrCache.png) return back + '<span class="addbig qrpng" aria-disabled="true">PNG 저장하기</span>';
-    return back + '<a class="addbig qrpng" id="qrPng" download="ptcgp-deck-qr.png" href="' + qrCache.png + '">PNG 저장하기</a>';
+    var back = '<button class="stepper qrback" type="button" id="qrBack">' + L("덱 후보", "Deck Picks") + '</button>';
+    var pngLbl = L("PNG 저장하기", "Save as PNG");
+    if (!qrCache) return back + '<span class="addbig qrpng" aria-disabled="true">' + pngLbl + '</span>';
+    if (!qrCache.png) return back + '<span class="addbig qrpng" aria-disabled="true">' + pngLbl + '</span>';
+    return back + '<a class="addbig qrpng" id="qrPng" download="ptcgp-deck-qr.png" href="' + qrCache.png + '">' + pngLbl + '</a>';
   }
   function qrRender(){
     qrCache = qrGenerate();
@@ -2020,7 +2125,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     document.getElementById("qrFoot").innerHTML = qrFootHTML();
   }
   function openQr(){
-    if (!deckTotal()){ toast("먼저 덱 후보에 카드를 담아 주세요"); return; }
+    if (!deckTotal()){ toast(L("먼저 덱 후보에 카드를 담아 주세요", "Add some cards to your deck picks first.")); return; }
     var saved = qrLoadEnergy();
     qrEnergy = saved !== null ? saved : qrSuggestEnergies(qrDeckItems());
     qrRender();
@@ -2045,8 +2150,16 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
       if (on) localStorage.setItem(k, "1"); else localStorage.removeItem(k);
     } catch(e){}
   }
+  function todoText(ev){
+    return {
+      title: lang === "en" ? (ev.titleEn || ev.title) : ev.title,
+      kind: lang === "en" ? (ev.kindEn || kindLabel(ev.kind, lang)) : ev.kind,
+      note: lang === "en" ? (ev.noteEn || ev.note) : ev.note
+    };
+  }
   function todoCardHTML(ev, nowMs, done){
-    var b = todoBadge(ev, nowMs);
+    var b = todoBadge(ev, nowMs, lang);
+    var t = todoText(ev);
     var isDone = !!done[ev.id];
     var ended = b.state === "ended";
     var hot = b.urgent && !isDone && !ended;
@@ -2054,16 +2167,16 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var rm = ev.rentalEnd ? todoMs(ev.rentalEnd) : null;
     return '<article class="' + cls + '" data-todo="' + esc(ev.id) + '">' +
       '<button class="todo-check" type="button" role="checkbox" aria-checked="' + (isDone ? "true" : "false") + '" ' +
-        'data-check="' + esc(ev.id) + '" aria-label="' + esc(ev.title) + (isDone ? " 완료 해제" : " 완료 체크") + '">' +
+        'data-check="' + esc(ev.id) + '" aria-label="' + esc(t.title) + L(isDone ? " 완료 해제" : " 완료 체크", isDone ? " mark incomplete" : " mark complete") + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="bx" x="2" y="2" width="20" height="20" rx="6"/>' +
         '<path class="ck" d="M7 12.4 10.6 16 17 8.6"/></svg></button>' +
       '<div class="todo-body">' +
-        '<div class="todo-head"><span class="todo-kind">' + esc(ev.kind) + "</span>" +
+        '<div class="todo-head"><span class="todo-kind">' + esc(t.kind) + "</span>" +
           '<span class="todo-badge' + (hot ? " hot" : "") + '">' + esc(b.text) + "</span></div>" +
-        '<h2 class="todo-title">' + esc(ev.title) + "</h2>" +
-        '<div class="todo-period mono">' + esc(todoPeriod(ev)) + "</div>" +
-        (ev.note ? '<div class="todo-note">' + esc(ev.note) + "</div>" : "") +
-        (rm !== null ? '<div class="todo-note sub">렌탈 덱 ' + esc(kstFmt(rm, true)) + " 종료</div>" : "") +
+        '<h2 class="todo-title">' + esc(t.title) + "</h2>" +
+        '<div class="todo-period mono">' + esc(todoPeriod(ev, lang)) + "</div>" +
+        (t.note ? '<div class="todo-note">' + esc(t.note) + "</div>" : "") +
+        (rm !== null ? '<div class="todo-note sub">' + L("렌탈 덱 " + esc(kstFmt(rm, true)) + " 종료", "Rental deck ends " + esc(kstFmt(rm, true, "en"))) + "</div>" : "") +
       "</div></article>";
   }
   function renderTodo(){
@@ -2074,9 +2187,12 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     }).join("");
     var c = todoCounts(TODO_EVENTS, nowMs, todoDone);
     document.getElementById("todoSum").innerHTML =
-      '남은 미션 <b class="' + (c.remaining ? "" : "zero") + '">' + c.remaining + "</b> · " +
-      '완료 <b class="' + (c.done ? "" : "zero") + '">' + c.done + "</b>" +
-      (c.ended ? ' · <span class="dim">종료 <b>' + c.ended + "</b></span>" : "");
+      L('남은 미션 <b class="' + (c.remaining ? "" : "zero") + '">' + c.remaining + "</b> · " +
+        '완료 <b class="' + (c.done ? "" : "zero") + '">' + c.done + "</b>" +
+        (c.ended ? ' · <span class="dim">종료 <b>' + c.ended + "</b></span>" : ""),
+        'Remaining <b class="' + (c.remaining ? "" : "zero") + '">' + c.remaining + "</b> · " +
+        'Done <b class="' + (c.done ? "" : "zero") + '">' + c.done + "</b>" +
+        (c.ended ? ' · <span class="dim">Ended <b>' + c.ended + "</b></span>" : ""));
     var tn = document.getElementById("tabTodoN");
     tn.hidden = c.remaining === 0;
     tn.textContent = c.remaining;
@@ -2106,7 +2222,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     renderTodo();
     var ev = null;
     for (var i=0;i<TODO_EVENTS.length;i++){ if (TODO_EVENTS[i].id === id){ ev = TODO_EVENTS[i]; break; } }
-    toast((ev ? ev.title : "미션") + (on ? " 완료" : " 완료 해제"));
+    toast((ev ? todoText(ev).title : L("미션", "Mission")) + L(on ? " 완료" : " 완료 해제", on ? " completed" : " marked incomplete"));
   });
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && curTab === "todo") renderTodo();
@@ -2123,6 +2239,105 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     toastT = setTimeout(function(){ el.classList.remove("on"); }, 1900);
   }
 
+  /* ---------------------------------------------------------------- KO/EN 언어 전환
+     정적 HTML의 문구(헤더·탭·검색·필터 패널·정렬·푸터·미션 탭 안내)와
+     동적으로 그리는 칩·카드·시트·미션 목록을 한 번에 현재 언어로 다시 그린다. */
+  function paintLangBtn(){
+    var b = document.getElementById("langBtn");
+    b.setAttribute("data-lang", lang);
+    b.setAttribute("aria-label", L("언어 전환: 한국어 / English", "Language: Korean / English"));
+    var kids = b.children || [];
+    for (var i=0;i<kids.length;i++){
+      var k = kids[i];
+      if (!k || !k.getAttribute) continue;
+      var lg = k.getAttribute("data-lang");
+      if (!lg) continue;
+      k.setAttribute("data-on", lg === lang ? "true" : "false");
+      k.setAttribute("aria-pressed", lg === lang ? "true" : "false");
+    }
+  }
+  function paintStatic(){
+    document.title = L("TCGP Deck Lab — 카드 도감 · 덱 빌더 · QR", "TCGP Deck Lab — Card Dex · Deck Builder · QR");
+    document.getElementById("appTitle").textContent = L("포켓 카드 도감", "Poké Card Dex");
+    document.getElementById("tabDexTxt").textContent = L("도감", "Dex");
+    document.getElementById("tabTodoTxt").textContent = L("미션", "Missions");
+    document.getElementById("tabBar").setAttribute("aria-label", L("화면 전환", "Switch view"));
+    document.getElementById("deckLbl").textContent = L("덱", "Deck");
+    document.getElementById("q").setAttribute("placeholder", L("카드명·기술·효과 검색 (독, 리자몽, heal…)", "Search by name, attack, effect (poison, Charizard, heal…)"));
+    document.getElementById("qclr").setAttribute("aria-label", L("검색어 지우기", "Clear search"));
+    document.getElementById("ptogLbl").textContent = L("필터", "Filters");
+    document.getElementById("typeChips").setAttribute("aria-label", L("타입", "Type"));
+    document.getElementById("subChips").setAttribute("aria-label", L("트레이너 종류", "Trainer type"));
+    document.getElementById("fxChips").setAttribute("aria-label", L("효과 키워드", "Effect keywords"));
+    document.getElementById("labCost").textContent = L("코스트", "Cost");
+    document.getElementById("labAtkEn").textContent = L("기술 에너지", "Attack Energy");
+    document.getElementById("labRetreat").textContent = L("후퇴", "Retreat");
+    document.getElementById("labFlags").textContent = L("조건", "Flags");
+    document.getElementById("labStage").textContent = L("진화", "Stage");
+    document.getElementById("labSet").textContent = L("세트", "Set");
+    document.getElementById("costChips").setAttribute("aria-label", L("필요 에너지", "Energy cost"));
+    document.getElementById("costMode").setAttribute("aria-label", L("코스트 기준", "Cost mode"));
+    document.getElementById("costUnder").textContent = L("이하", "≤");
+    document.getElementById("costExact").textContent = L("정확히", "=");
+    document.getElementById("enChips").setAttribute("aria-label", L("기술 에너지", "Attack energy"));
+    document.getElementById("rtChips").setAttribute("aria-label", L("후퇴 코스트", "Retreat cost"));
+    document.getElementById("miscChips").setAttribute("aria-label", L("기타 조건", "Other filters"));
+    document.getElementById("stageChips").setAttribute("aria-label", L("진화 단계", "Evolution stage"));
+    document.getElementById("fxMode").setAttribute("aria-label", L("효과 조합", "Effect match"));
+    document.getElementById("fxAnd").textContent = L("모두", "All");
+    document.getElementById("fxOr").textContent = L("하나라도", "Any");
+    document.getElementById("setSel").setAttribute("aria-label", L("확장팩", "Expansion"));
+    document.getElementById("reset").textContent = L("초기화", "Reset");
+    document.getElementById("sort").setAttribute("aria-label", L("정렬", "Sort"));
+    document.getElementById("sortNew").textContent = L("최신 카드순", "Newest first");
+    document.getElementById("sortName").textContent = L("이름순", "Name (A–Z)");
+    document.getElementById("sortHp").textContent = L("HP 높은순", "Highest HP");
+    document.getElementById("sortCost").textContent = L("코스트 낮은순", "Lowest cost");
+    document.getElementById("firsthint").innerHTML = L("카드 오른쪽 아래 <b>＋</b>를 누르면 덱 후보에 담겨요. 담은 카드는 아래 <b>덱 후보</b>에 모입니다.", "Tap <b>＋</b> at the bottom right of a card to add it to your deck picks. Picks gather in <b>Deck Picks</b> below.");
+    document.getElementById("emptyTitle").textContent = L("맞는 카드가 없어요", "No matching cards");
+    document.getElementById("emptyReset").textContent = L("필터 초기화", "Reset filters");
+    document.getElementById("todoAskT").textContent = L("기기 알림으로 챙기기", "Get reminders on your device");
+    document.getElementById("todoAskS").textContent = L("미션 일정은 기기 캘린더/알림에 등록해 주세요", "Add mission dates to your device calendar or alarms");
+    document.getElementById("todoFoot").textContent = L("완료한 미션을 체크해 두면 그 이벤트 알림은 다시 재촉하지 않아요. 체크 상태는 이 브라우저에 저장되고, 지난 이벤트는 아래에 흐리게 모여요.", "Check off a mission and its event reminder won't nudge you again. Checks are saved in this browser, and past events gather dimmed below.");
+    document.getElementById("disclaimer").textContent = L("비공식 팬 메이드 도구입니다. Nintendo, Creatures, GAME FREAK, The Pokémon Company, DeNA와 무관합니다.", "Unofficial fan-made tool. Not affiliated with Nintendo, Creatures, GAME FREAK, The Pokémon Company, or DeNA.");
+    document.getElementById("appFoot").setAttribute("aria-label", L("앱 정보", "App info"));
+    document.getElementById("appFootSub").textContent = L("TCGP Deck Lab · 오프라인 PWA", "TCGP Deck Lab · Offline PWA");
+    document.getElementById("trayLbl").textContent = L("덱 후보", "Deck Picks");
+    document.getElementById("trayOf").textContent = L("/20장", "/20");
+    document.getElementById("openDeck2").textContent = L("보기", "View");
+    document.getElementById("detail").setAttribute("aria-label", L("카드 상세", "Card details"));
+    document.getElementById("deckSheet").setAttribute("aria-label", L("덱 후보", "Deck picks"));
+    document.getElementById("qrSheet").setAttribute("aria-label", L("덱 QR 내보내기", "Export deck QR"));
+    document.getElementById("sub").textContent = L(
+      "PTCG Pocket · " + CARDS.length.toLocaleString() + "종 · " + DATA.sets.length + "세트 · " + DATA.built + " 기준",
+      "PTCG Pocket · " + CARDS.length.toLocaleString() + " cards · " + DATA.sets.length + " sets · as of " + DATA.built);
+    paintLangBtn();
+  }
+  function setLang(next, save){
+    lang = next === "en" ? "en" : "ko";
+    if (save){ try { localStorage.setItem(LANG_KEY, lang); } catch(e){} }
+    document.documentElement.setAttribute("lang", lang);
+    paintStatic();
+    CHIP_ROWS.forEach(paintChipRow);
+    renderTypeChips();
+    renderEnChips();
+    renderFxChips();
+    renderSetSelect();
+    renderPanelChips();
+    apply();
+    updateDeckUI();
+    renderTodo();
+    if (openSheet === "detail" && curDetailId){
+      var c = byId[curDetailId];
+      if (c){ document.getElementById("detailBody").innerHTML = detailHTML(c); drawDetailFoot(c); }
+    } else if (openSheet === "deckSheet"){
+      document.getElementById("deckBody").innerHTML = deckBodyHTML();
+      document.getElementById("deckFoot").innerHTML = deckFootHTML();
+    } else if (openSheet === "qrSheet"){
+      qrRender();
+    }
+  }
+
   /* ---------------------------------------------------------------- 웹(PWA) 환경 처리
      앱 전용 prompt: 링크는 일반 웹 브라우저에서 열리지 않는다.
      - [data-web-note] 버튼: 클릭하면 안내 토스트만 띄운다.
@@ -2133,13 +2348,15 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var note = t.closest("[data-web-note]");
     if (note){
       e.preventDefault();
-      toast(note.getAttribute("data-web-note"));
+      var nmsg = note.getAttribute("data-web-note");
+      if (lang === "en" && nmsg === "미션 일정은 기기 캘린더/알림에 등록해 주세요.") nmsg = "Add mission dates to your device calendar or alarms.";
+      toast(nmsg);
       return;
     }
     var pl = t.closest('a[href^="prompt:"]');
     if (pl){
       e.preventDefault();
-      toast("이 기능은 앱 안에서만 동작해요.");
+      toast(L("이 기능은 앱 안에서만 동작해요.", "This feature only works inside the app."));
     }
   });
 
@@ -2282,7 +2499,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     if (add){
       e.stopPropagation();
       var id = add.getAttribute("data-add");
-      if (addPick(id)){ refreshPicked(); toast(byId[id].k + (copiesOf(id) === 2 ? " 2장 담음" : " 담음")); }
+      if (addPick(id)){ refreshPicked(); toast(cardName(byId[id]) + L(copiesOf(id) === 2 ? " 2장 담음" : " 담음", copiesOf(id) === 2 ? " ×2 added" : " added")); }
       return;
     }
     var tile = e.target.closest(".tile");
@@ -2318,7 +2535,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
       return;
     }
     if (e.target.closest("[data-addbig]")){
-      if (addPick(cid)){ refreshPicked(); drawDetailFoot(byId[cid]); toast(byId[cid].k + " 덱 후보에 담았어요"); }
+      if (addPick(cid)){ refreshPicked(); drawDetailFoot(byId[cid]); toast(cardName(byId[cid]) + L(" 덱 후보에 담았어요", " added to deck picks")); }
     }
   });
 
@@ -2342,7 +2559,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
       refreshPicked();
       document.getElementById("deckBody").innerHTML = deckBodyHTML();
       closeSheets();
-      toast("덱 후보를 비웠어요");
+      toast(L("덱 후보를 비웠어요", "Deck picks cleared"));
     }
   });
 
@@ -2350,7 +2567,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     var chip = e.target.closest("[data-qren]");
     if (chip){
       var next = qrEnergyToggle(qrEnergy, chip.getAttribute("data-qren"));
-      if (next === null){ toast("에너지는 3종까지 고를 수 있어요"); return; }
+      if (next === null){ toast(L("에너지는 3종까지 고를 수 있어요", "Up to 3 Energy types.")); return; }
       qrEnergy = next;
       qrSaveEnergy();
       qrRender();
@@ -2371,6 +2588,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
 
   document.getElementById("openDeck").addEventListener("click", openDeck);
   document.getElementById("openDeck2").addEventListener("click", openDeck);
+  document.getElementById("langBtn").addEventListener("click", function(){ setLang(lang === "ko" ? "en" : "ko", true); });
 
   var moreBtn = document.getElementById("more");
   moreBtn.addEventListener("click", renderPage);
@@ -2392,8 +2610,13 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
   fitWide();
   window.addEventListener("resize", fitWide);
 
-  document.getElementById("sub").textContent =
-    "PTCG Pocket · " + CARDS.length.toLocaleString() + "종 · " + DATA.sets.length + "세트 · " + DATA.built + " 기준";
+  /* 언어: 저장값(tcgp.lang) → 없으면 navigator.language (ko로 시작하면 한국어, 그 밖은 영어) */
+  var storedLang = null;
+  try { storedLang = localStorage.getItem(LANG_KEY); } catch(e){}
+  var navLang = (typeof navigator !== "undefined" && navigator && navigator.language) ? navigator.language : "";
+  lang = tcgpDetectLang(storedLang, navLang);
+  document.documentElement.setAttribute("lang", lang);
+  paintStatic();
 
   loadChipOpenState();
   CHIP_ROWS.forEach(paintChipRow);

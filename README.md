@@ -6,7 +6,20 @@
 - 카드 도감(2,566종) 검색·필터
 - 덱 빌더(20장) · 덱 후보 · 덱 QR 내보내기
 - 미션 탭
+- **KO | EN 언어 전환** — 상단 버튼으로 한국어/영어를 즉시 바꿉니다. 저장값이 없으면 브라우저 언어를 따라 한국어(또는 영어)로 열립니다. 검색은 언어와 무관하게 한국어·영어 이름 모두 됩니다.
 - 한 번 열면 Service Worker가 앱을 캐시해 **오프라인에서도 그대로 열립니다.**
+
+## English
+
+**TCGP Deck Lab** is an unofficial, fan-made offline PWA for Pokémon TCG Pocket.
+
+- Card dex for 2,566 cards with search and filters (type, attack energy, cost, retreat, evolution stage, effect keywords, set)
+- 20-card deck builder with deck picks and deck **QR code export** (PNG / SVG)
+- Mission / event tab with countdown badges
+- **Korean / English toggle** (`KO | EN` in the top bar). Without a saved choice the app follows your browser language; search matches both Korean and English card names and text.
+- Installable and works offline thanks to a Service Worker.
+
+**Live**: https://ganozino.github.io/tcgp-deck-lab/
 
 ## 휴대폰에 앱처럼 설치
 
