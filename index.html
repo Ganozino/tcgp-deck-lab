@@ -529,7 +529,7 @@ html[data-wide] .appfoot{max-width:900px}
 
 <footer class="appfoot" id="appFoot" aria-label="앱 정보">
   <p class="disclaimer" id="disclaimer">비공식 팬 메이드 도구입니다. Nintendo, Creatures, GAME FREAK, The Pokémon Company, DeNA와 무관합니다.</p>
-  <p class="appfoot-sub"><span id="appFootSub">TCGP Deck Lab · 오프라인 PWA</span> · <span id="appVer">v2</span></p>
+  <p class="appfoot-sub"><span id="appFootSub">TCGP Deck Lab · 오프라인 PWA</span> · <span id="appVer">v3</span></p>
 </footer>
 
 <div class="tray" id="tray" hidden>
@@ -1454,6 +1454,30 @@ function qrEnergyParse(v){
   if (v === null || v === undefined || v === "") return [];
   return qrEnergySort(String(v).split(",")).slice(0, QR_ENERGY_MAX);
 }
+
+/* 영문 카드 문구(x·tx) 안에 섞여 들어온 한국어 에너지 토큰([불꽃] 등)을 영문 표기([Fire] 등)로 바꾼다.
+   cards_data.js 원본은 그대로 두고, 화면에 그릴 때만 이 함수를 거친다. 한국어 모드는 원문 그대로 [불꽃] 유지. */
+var ENERGY_TOKEN_EN = { "풀":"Grass", "불꽃":"Fire", "물":"Water", "번개":"Lightning", "초":"Psychic", "격투":"Fighting", "악":"Darkness", "강철":"Metal", "드래곤":"Dragon", "무색":"Colorless" };
+function enEnergyTokens(s){
+  return (s == null ? "" : String(s)).replace(/\[([^\[\]]+)\]/g, function(m, k){
+    return Object.prototype.hasOwnProperty.call(ENERGY_TOKEN_EN, k) ? "[" + ENERGY_TOKEN_EN[k] + "]" : m;
+  });
+}
+function cardTextLabel(s, lang){
+  if (s == null) return "";
+  return lang === "en" ? enEnergyTokens(s) : String(s);
+}
+/* 카드 타일 한 줄 요약(스니펫): 언어에 맞는 효과 문구를 고르고, 영문이면 에너지 토큰을 영문 표기로 바꾼다. */
+function snippet(c, lg){
+  var en = (lg || "ko") === "en";
+  var t = "";
+  function pick(o){ return en ? (o.x || o.xk || "") : (o.xk || o.x || ""); }
+  if (c.at.length && (c.at[0].x || c.at[0].xk)) t = pick(c.at[0]);
+  else if (c.tx || c.txk) t = en ? (c.tx || c.txk) : (c.txk || c.tx);
+  else if (c.at.length && c.at[1] && (c.at[1].x || c.at[1].xk)) t = pick(c.at[1]);
+  else if (c.ab && (c.ab.x || c.ab.xk)) t = pick(c.ab);
+  return cardTextLabel(t, en ? "en" : "ko");
+}
 /* LOGIC_END ============================================================ */
 
 if (typeof document !== "undefined" && typeof window !== "undefined" && window.CARDS) (function(){
@@ -1470,7 +1494,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
   function cardName(c){ return lang === "en" ? (c.e || c.k) : c.k; }
   function altName(o){ if (!o) return ""; if (lang === "en") return (o.k && o.k !== o.e) ? o.k : ""; return (o.e && o.e !== o.k) ? o.e : ""; }
   function evoName(ko){ return lang === "en" ? (NAME_EN[ko] || ko) : ko; }
-  function pickText(o, xKey, kKey){ return lang === "en" ? (o[xKey] || o[kKey] || "") : (o[kKey] || o[xKey] || ""); }
+  function pickText(o, xKey, kKey){ return cardTextLabel(lang === "en" ? (o[xKey] || o[kKey] || "") : (o[kKey] || o[xKey] || ""), lang); }
 
   var state = {
     q:"", type:"전체", sub:"전체", cost:null, costMode:"under",
@@ -1570,16 +1594,6 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
   }
   function codeLabel(c){
     return c.i.toUpperCase().replace("-", "·");
-  }
-  function snippet(c, lg){
-    var en = (lg || lang) === "en";
-    var t = "";
-    function pick(o){ return en ? (o.x || o.xk || "") : (o.xk || o.x || ""); }
-    if (c.at.length && (c.at[0].x || c.at[0].xk)) t = pick(c.at[0]);
-    else if (c.tx || c.txk) t = en ? (c.tx || c.txk) : (c.txk || c.tx);
-    else if (c.at.length && c.at[1] && (c.at[1].x || c.at[1].xk)) t = pick(c.at[1]);
-    else if (c.ab && (c.ab.x || c.ab.xk)) t = pick(c.ab);
-    return t;
   }
   /* 접힌 원문 보기: 한국어 화면에서는 영문 원문을, 영어 화면에서는 한국어 문구를 보여 준다. */
   function origHTML(en, ko){
@@ -1718,7 +1732,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
     } else if (c.ab){
       atk = '<div class="atk"><span class="aname">' + L("특성", "Ability") + " · " + esc(lang === "en" ? (c.ab.e || c.ab.k) : (c.ab.k || c.ab.e)) + "</span></div>";
     }
-    var sn = snippet(c);
+    var sn = snippet(c, lang);
 
     return '<div class="tile' + (copies?" picked":"") + '" data-id="' + c.i + '" data-t="' + esc(c.t) + '" ' +
       'style="--tcol:' + tcol(c.t) + '" role="button" tabindex="0" aria-label="' + esc(cardName(c)) + L(" 상세", " details") + '">' +
@@ -1902,7 +1916,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined" && window.C
       }).join("") + "</div>";
     }
     if (c.tx || c.txk){
-      var txTxt = lang === "en" ? (c.tx || c.txk) : (c.txk || c.tx);
+      var txTxt = cardTextLabel(lang === "en" ? (c.tx || c.txk) : (c.txk || c.tx), lang);
       h += '<div class="blk"><h3>' + L("카드 효과", "Card Effect") + '</h3><div class="abox"><div class="tx">' + esc(txTxt) + "</div>" +
         origHTML(c.tx, c.txk) + "</div></div>";
     }

@@ -7,7 +7,7 @@
  *
  * 파일 내용을 바꿔 배포하면 아래 CACHE_NAME 의 버전을 올려 주세요.
  */
-const CACHE_NAME = "tcgp-deck-lab-v2";
+const CACHE_NAME = "tcgp-deck-lab-v3";
 const PRECACHE = [
   "./",
   "./index.html",
